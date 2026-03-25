@@ -1,12 +1,19 @@
-import BookList from './components/BookList'
 import './App.css'
+import { BrowserRouter, Route, Routes } from 'react-router-dom'
+import { CartProvider } from './cart/CartContext'
+import BookListPage from './pages/BookListPage'
+import CartPage from './pages/CartPage'
 
 function App() {
   return (
-    <div className="container py-4">
-      <h1 className="mb-3">Books</h1>
-      <BookList />
-    </div>
+    <CartProvider>
+      <BrowserRouter>
+        <Routes>
+          <Route path="/" element={<BookListPage />} />
+          <Route path="/cart" element={<CartPage />} />
+        </Routes>
+      </BrowserRouter>
+    </CartProvider>
   )
 }
 
