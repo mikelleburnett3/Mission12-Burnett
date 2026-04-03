@@ -8,8 +8,22 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddOpenApi();
 builder.Services.AddControllers();
 
-// SQLite DB lives at `<repo root>/Bookstore.sqlite`.
-var dbPath = Path.GetFullPath(Path.Combine(builder.Environment.ContentRootPath, "..", "Bookstore.sqlite"));
+// Allow CORS from any origin (needed when frontend is hosted separately on Azure Static Web Apps).
+builder.Services.AddCors(options =>
+{
+    options.AddDefaultPolicy(policy =>
+    {
+        policy.AllowAnyOrigin()
+              .AllowAnyHeader()
+              .AllowAnyMethod();
+    });
+});
+
+// SQLite DB: look for Bookstore.sqlite next to the app first (Azure publish layout),
+// then fall back to the repo root (local dev layout).
+var inAppPath = Path.Combine(builder.Environment.ContentRootPath, "Bookstore.sqlite");
+var devPath   = Path.GetFullPath(Path.Combine(builder.Environment.ContentRootPath, "..", "Bookstore.sqlite"));
+var dbPath    = File.Exists(inAppPath) ? inAppPath : devPath;
 var connectionString = $"Data Source={dbPath};Cache=Shared";
 builder.Services.AddDbContext<BookStoreContext>(options => options.UseSqlite(connectionString));
 
@@ -22,6 +36,7 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+app.UseCors();
 
 app.MapControllers();
 
